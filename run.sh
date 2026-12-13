@@ -55,6 +55,11 @@ else
     INTERACTIVE_FLAGS=""
 fi
 
+if [ ! -z "$PACKAGE_OVERRIDE_REPO_URL" ] && [[ "$PACKAGE_OVERRIDE_REPO_URL" == "/"* ]]; then
+    DOCKER_PARAMS="-v $PACKAGE_OVERRIDE_REPO_URL:/tmp/source"
+    PACKAGE_OVERRIDE_REPO_URL="/tmp/source"
+fi
+
 
 # FUSE required for AppImage
 docker run --rm \
@@ -66,5 +71,8 @@ docker run --rm \
     --env ARCH="$ARCH" \
     --env NATIVE_PLATFORM="$NATIVE_PLATFORM" \
     --env NATIVE_ARCH="$NATIVE_ARCH" \
+    --env PACKAGE_OVERRIDE="$PACKAGE_OVERRIDE" \
+    --env PACKAGE_OVERRIDE_REPO_URL="$PACKAGE_OVERRIDE_REPO_URL" \
+    ${DOCKER_PARAMS} \
     ${DOCKER_IMAGE} \
     ${SETARCH} /build/script/common/manager.sh "$@"
