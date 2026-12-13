@@ -29,6 +29,10 @@ fi
 PK_DIRNAME="synfig"
 PK_URL="https://github.com/synfig/$PK_DIRNAME.git"
 PK_GIT_CHECKOUT="origin/testing"
+if [ ! -z "$PACKAGE_OVERRIDE" ] && [ "$PACKAGE_OVERRIDE" == "synfigstudio" ] && [ ! -z "$PACKAGE_OVERRIDE_REPO_URL" ]; then
+    PK_URL="$PACKAGE_OVERRIDE_REPO_URL"
+    PK_GIT_CHECKOUT=""
+fi
 PK_CPPFLAGS="-std=c++11"
 
 # put COPYING to front for license agreement page of NSIS installer

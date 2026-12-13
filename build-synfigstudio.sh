@@ -17,16 +17,21 @@ if [ -f $CONFIG_FILE ]; then
     source $CONFIG_FILE
 fi
 
-SCRIPT="$BASE_DIR/run.sh"
-
 run_appimage() {
     export PLATFORM="$1"
     export ARCH="$2"
 
+    if [ -z "$3" ]; then
+        export PACKAGE_OVERRIDE_REPO_URL="https://github.com/synfig/synfig.git"
+    else
+        export PACKAGE_OVERRIDE="synfigstudio"
+        export PACKAGE_OVERRIDE_REPO_URL="$3"
+    fi
+
     echo ""
     echo "Update and build synfigstudio for $PLATFORM-$ARCH"
     echo ""
-    $SCRIPT chain native update synfigetl-master \
+    "$BASE_DIR/run.sh" chain native update synfigetl-master \
             chain native update synfigcore-master \
             chain update synfigetl-master \
             chain update synfigcore-master \
@@ -46,10 +51,17 @@ run_nsis() {
     export PLATFORM="$1"
     export ARCH="$2"
 
+    if [ -z "$3" ]; then
+        export PACKAGE_OVERRIDE_REPO_URL="https://github.com/synfig/synfig.git"
+    else
+        export PACKAGE_OVERRIDE="synfigstudio"
+        export PACKAGE_OVERRIDE_REPO_URL="$3"
+    fi
+
     echo ""
     echo "Update and build synfigstudio for $PLATFORM-$ARCH"
     echo ""
-    $SCRIPT chain native update synfigetl-master \
+    "$BASE_DIR/run.sh" chain native update synfigetl-master \
             chain native update synfigcore-master \
             chain update synfigetl-master \
             chain update synfigcore-master \
@@ -75,14 +87,19 @@ run_nsis() {
         "$PACKET_BUILD_DIR/$PLATFORM-$ARCH/synfigstudio-master-portable/envdeps_release/version-synfigstudio-master"
 }
 
-linux64() { run_appimage linux 64; }
-linux32() { run_appimage linux 32; }
-win64()   { run_nsis win 64; }
-win32()   { run_nsis win 32; }
+linux64() { run_appimage linux 64 "$1"; }
+linux32() { run_appimage linux 32 "$1"; }
+win64()   { run_nsis win 64 "$1"; }
+win32()   { run_nsis win 32 "$1"; }
 
 COMMANDS="$@"
-if [ -z "$COMMANDS" ]; then COMMANDS="linux64 linux32 win64 win32"; fi
-for COMMAND in $COMMANDS; do
-    echo "Command: $COMMAND"
-    $COMMAND
-done
+if [ -z "$COMMANDS" ]; then
+    COMMANDS="linux64 linux32 win64 win32";
+    for COMMAND in $COMMANDS; do
+        echo "Command: $COMMAND"
+        $COMMAND
+    done
+else
+    $1 $2
+fi
+
